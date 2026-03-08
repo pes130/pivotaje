@@ -129,4 +129,16 @@ rc-update add php-fpm81 default
 rc-service php-fpm81 restart
 rc-service nginx restart
 
+# Cambiamos la contraseña de vagrant a algo aleatorio e impronunciable
+NUEVA_PASS_VAGRANT=$(cat /proc/sys/kernel/random/uuid)
+echo "vagrant:$NUEVA_PASS_VAGRANT" | chpasswd
+
+# Modificamos el config de SSH
+sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
+sed -i 's/PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
+sed -i 's/^#PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+
+# Reiniciamos el servicio
+rc-service sshd restart 2>/dev/null || true
+
 echo "------ FIN ------"
