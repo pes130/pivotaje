@@ -13,7 +13,12 @@ Vagrant.configure("2") do |config|
     gw.vm.network "private_network", ip: "172.1.#{N}.1", netmask: "255.255.255.0", virtualbox__intnet: "red_dmz" 
     gw.vm.provision "shell", path: "gw/provision.sh"   
     # hacemos que se ejecute el script del cortafuegos siempre que reiniciemos
-    gw.vm.provision "shell", run: "always", path: "gw/firewall/firewall.sh"
+    gw.vm.provision "shell", 
+        run: "always",
+        path: "gw/firewall/firewall.sh",
+        env: { 
+          "N" => N 
+        }
     gw.vm.provider "virtualbox" do |vb|
         vb.name = "gw"
         vb.gui = false

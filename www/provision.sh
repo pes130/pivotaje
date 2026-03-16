@@ -11,7 +11,7 @@ killall httpd 2>/dev/null
 
 # 2. Instalación de Nginx, OpenSSL y PHP 8.1
 # Instalamos php81-fpm (el motor) y php81 (el lenguaje)
-apk add nginx openssl php81 php81-fpm php81-opcache php81-gd php81-mysqli php81-curl php81-json nmap curl
+apk add nginx openssl php81 php81-fpm php81-opcache php81-gd php81-mysqli php81-curl php81-json curl
 
 # 3. Certificados SSL (Igual que antes)
 mkdir -p /etc/ssl/private /etc/ssl/certs
@@ -129,14 +129,17 @@ rc-update add php-fpm81 default
 rc-service php-fpm81 restart
 rc-service nginx restart
 
-# Cambiamos la contraseña de vagrant a algo aleatorio e impronunciable
-NUEVA_PASS_VAGRANT=$(cat /proc/sys/kernel/random/uuid)
-echo "vagrant:$NUEVA_PASS_VAGRANT" | chpasswd
 
-# Modificamos el config de SSH
+# Deshabilitamos login por contraseña ssh
 sed -i 's/^#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
 sed -i 's/PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
 sed -i 's/^#PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+
+# Bloqueamos la cuenta vagrant
+passwd -l vagrant
+
+# Habilitamos ping
+chmod u+s /bin/ping
 
 # Reiniciamos el servicio
 rc-service sshd restart 2>/dev/null || true
